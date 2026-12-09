@@ -27,3 +27,14 @@ GitHub blocks `pull_request_target` by default in public repositories. A workflo
 4. Confirm that the pull request changed to merged.
 
 If the "Dependabot auto-merge" run fails, open the run and read the annotation on the "Merge the pull request" step. It gives the reason from `gh pr merge`.
+
+## What to check before you merge a major update
+
+A major update can break the code. So a person must check these points first.
+
+1. Read the release notes of the new version. Look for breaking changes.
+2. Search the code for the package name. Note every place that uses it.
+3. Check that a test covers each use, or run the code by hand. Some releases fix a serious bug, so read the notes of the first patch after the major version too.
+4. Confirm that the `build` check on the pull request passed. This check installs the new version and runs the tests.
+5. Confirm that the pull request has no conflicts. If it has conflicts, update the branch and check again.
+6. State the result in the pull request, then merge it with a squash merge.
