@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Check the links in the repository docs and in the wiki pages.
 
-It reads README.md, WORKFLOW_NOTES.md and every file in wiki/.
+It reads every markdown file at the repo root, plus every file in docs/
+and wiki/.
 
 Checks:
 - A relative link must point to a file that exists.
@@ -30,8 +31,7 @@ REPO_PREFIXES = (
     REPO_URL + "/tree/main/",
 )
 
-SOURCES = ["README.md", "WORKFLOW_NOTES.md"]
-WIKI_DIR = os.path.join(ROOT, "wiki")
+SCANNED_DIRS = ("docs", "wiki")
 
 LINK = re.compile(r"!?\[[^\]]*\]\(([^)\s]+)\)")
 FENCE = re.compile(r"^(```|~~~)")
@@ -147,14 +147,24 @@ def check(source: str, target: str) -> str | None:
     return None
 
 
+def docs_files() -> list[str]:
+    """Every markdown file at the repo root, plus docs/ and wiki/ at any depth."""
+    found = [
+        name
+        for name in sorted(os.listdir(ROOT))
+        if name.endswith(".md") and os.path.isfile(os.path.join(ROOT, name))
+    ]
+    for base in SCANNED_DIRS:
+        for dirpath, _dirnames, names in os.walk(os.path.join(ROOT, base)):
+            for name in sorted(names):
+                if name.endswith(".md"):
+                    path = os.path.join(dirpath, name)
+                    found.append(os.path.relpath(path, ROOT))
+    return found
+
+
 def main() -> int:
-    sources = list(SOURCES)
-    if os.path.isdir(WIKI_DIR):
-        sources += [
-            os.path.join("wiki", name)
-            for name in sorted(os.listdir(WIKI_DIR))
-            if name.endswith(".md")
-        ]
+    sources = docs_files()
 
     jobs: list[tuple[str, str]] = []
     for source in sources:
