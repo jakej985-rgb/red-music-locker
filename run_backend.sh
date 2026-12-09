@@ -11,6 +11,6 @@ if [ ! -d "backend/.venv" ]; then
     ./backend/.venv/bin/pip install -r backend/requirements.txt
 fi
 
-echo "Starting YTM Sync backend service on 127.0.0.1:8765..."
+echo "Starting Red Music Locker backend service on 127.0.0.1:8765..."
 export PYTHONPATH="$DIR/backend"
 exec "$DIR/backend/.venv/bin/python3" -m ytm_service.main
