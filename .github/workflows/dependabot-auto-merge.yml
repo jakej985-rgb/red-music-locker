@@ -98,10 +98,23 @@ jobs:
         run: |
           set -euo pipefail
 
-          STATE=$(gh pr view "$PR" --repo "$REPO" --json state --jq '.state')
-          if [ "$STATE" != "OPEN" ]; then
-            echo "Pull request is $STATE. Nothing to do."
-            exit 0
-          fi
+          # GitHub can report the mergeability as unknown for a moment after
+          # a push, and gh refuses to merge then. Retry for a short while.
+          for attempt in $(seq 1 10); do
+            STATE=$(gh pr view "$PR" --repo "$REPO" --json state --jq '.state')
+            if [ "$STATE" != "OPEN" ]; then
+              echo "Pull request is $STATE. Nothing to do."
+              exit 0
+            fi
 
-          gh pr merge "$PR" --repo "$REPO" --squash
+            MERGEABLE=$(gh pr view "$PR" --repo "$REPO" --json mergeable --jq '.mergeable')
+            if [ "$MERGEABLE" = "MERGEABLE" ] && gh pr merge "$PR" --repo "$REPO" --squash; then
+              exit 0
+            fi
+
+            echo "Not ready to merge yet (state=$STATE mergeable=$MERGEABLE). Attempt $attempt..."
+            sleep 15
+          done
+
+          echo "Could not merge the pull request." >&2
+          exit 1
