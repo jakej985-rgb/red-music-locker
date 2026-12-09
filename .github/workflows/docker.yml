@@ -33,7 +33,7 @@ jobs:
       - name: Extract Project Version
         id: app_version
         run: |
-          VERSION=$(python3 -c "import re; print(re.search(r'__version__\\s*=\\s*[\\"\\']([^\\"\\']+)[\\"\\']', open('backend/ytm_service/__init__.py').read()).group(1))")
+          VERSION=$(python3 -c "import re; print(re.search(r'__version__\s*=\s*[\"\']([^\"\']+)[\"\']', open('backend/ytm_service/__init__.py').read()).group(1))")
           echo "version=$VERSION" >> $GITHUB_OUTPUT
 
       - name: Extract metadata (tags, labels) for Docker
