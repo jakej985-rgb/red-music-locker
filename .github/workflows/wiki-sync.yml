@@ -1,0 +1,58 @@
+name: Sync wiki
+
+# Copies wiki/*.md into the repository wiki when they change on main.
+# It uses the built-in GITHUB_TOKEN, so no personal token is needed.
+# The wiki repository only exists after the first page is made in the web UI.
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'wiki/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: wiki-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Publish the pages
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+
+          SHA=$(git rev-parse --short HEAD)
+          WIKI_DIR="$(mktemp -d)/wiki"
+          AUTH="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\n')"
+
+          git -c "http.https://github.com/.extraheader=$AUTH" \
+            clone --quiet "https://github.com/$REPO.wiki.git" "$WIKI_DIR"
+
+          cp wiki/*.md "$WIKI_DIR/"
+          cd "$WIKI_DIR"
+
+          git add -A
+          if git diff --cached --quiet; then
+            echo "The wiki is already up to date."
+            exit 0
+          fi
+
+          git -c user.name="github-actions[bot]" \
+            -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit --quiet -m "docs: publish wiki pages from $REPO@$SHA"
+
+          git -c "http.https://github.com/.extraheader=$AUTH" \
+            push --quiet origin HEAD
+
+          echo "Published. See https://github.com/$REPO/wiki"
