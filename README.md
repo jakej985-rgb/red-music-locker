@@ -72,7 +72,7 @@ TZ=America/Denver
 LOG_LEVEL=INFO
 
 # Allowed CORS Origins (for reverse proxy access)
-ALLOWED_ORIGINS=https://ytmsync.example.com,http://localhost:6969
+ALLOWED_ORIGINS=https://musiclocker.example.com,http://localhost:6969
 ```
 
 ### 2. Launch
