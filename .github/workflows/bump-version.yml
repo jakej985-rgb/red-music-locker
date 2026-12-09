@@ -17,12 +17,19 @@ on:
         required: true
         default: true
         type: boolean
+      dry_run:
+        description: 'Dry run: create the pull request, but do not merge, tag or release'
+        required: true
+        default: false
+        type: boolean
 
 jobs:
   bump:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      pull-requests: write
+      checks: read
 
     steps:
       - name: Checkout repository
@@ -42,29 +49,114 @@ jobs:
           CLEAN_VER=$(echo "${{ inputs.version }}" | sed 's/^v//')
           echo "clean_version=$CLEAN_VER" >> $GITHUB_OUTPUT
 
-      - name: Commit and Push Changes
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add backend/ytm_service/__init__.py backend/ytm_service/main.py app/pubspec.yaml backend/web_dist/version.json
-          git commit -m "chore(release): bump version to v${{ steps.bump.outputs.clean_version }}"
-          git push origin main
-          git tag -f "v${{ steps.bump.outputs.clean_version }}"
-          git push origin "refs/tags/v${{ steps.bump.outputs.clean_version }}" --force
-
-      - name: Create GitHub Release
-        if: inputs.create_release
+      - name: Open pull request
+        id: pr
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CLEAN_VER: ${{ steps.bump.outputs.clean_version }}
+          DRY_RUN: ${{ inputs.dry_run }}
         run: |
+          set -euo pipefail
+
+          BRANCH="chore/bump-version-v${CLEAN_VER}"
+          BODY="Bump the project version to v${CLEAN_VER}. CI must pass before this merges."
+          if [ "$DRY_RUN" = "true" ]; then
+            BODY="Dry run. Bump the project version to v${CLEAN_VER}. This pull request stays open: it is not merged, tagged or released."
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$BRANCH"
+          git add backend/ytm_service/__init__.py backend/ytm_service/main.py \
+            app/pubspec.yaml backend/web_dist/version.json
+          git commit -m "chore(release): bump version to v${CLEAN_VER}"
+          # Force push so a retry of this workflow can reuse the branch.
+          git push --force origin "HEAD:refs/heads/${BRANCH}"
+
+          PR_URL=$(gh pr list --head "$BRANCH" --state open --json url --jq '.[0].url // empty')
+          if [ -z "$PR_URL" ]; then
+            PR_URL=$(gh pr create --base main --head "$BRANCH" \
+              --title "chore(release): bump version to v${CLEAN_VER}" \
+              --body "$BODY")
+          else
+            gh pr edit "$PR_URL" --body "$BODY"
+          fi
+          echo "pr_url=$PR_URL" >> "$GITHUB_OUTPUT"
+
+      - name: Wait for CI, then merge unless this is a dry run
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_URL: ${{ steps.pr.outputs.pr_url }}
+          REPO: ${{ github.repository }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          set -euo pipefail
+
+          HEAD_SHA=$(gh pr view "$PR_URL" --json headRefOid --jq '.headRefOid')
+          for attempt in $(seq 1 20); do
+            started=$(gh api "repos/$REPO/commits/$HEAD_SHA/check-runs?per_page=100" \
+              --jq '[.check_runs[] | select(.name == "build")] | length')
+            if [ "$started" != "0" ]; then
+              break
+            fi
+            echo "Waiting for the build check to start (attempt $attempt)..."
+            sleep 15
+          done
+
+          # Fails the job when a check fails; the pull request then stays open.
+          gh pr checks "$PR_URL" --watch --fail-fast --interval 30
+
+          if [ "$DRY_RUN" = "true" ]; then
+            echo "Dry run: the pull request stays open. No merge, no tag, no release."
+            exit 0
+          fi
+
+          gh pr merge "$PR_URL" --squash
+
+      - name: Tag the merged commit
+        if: inputs.dry_run == false
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_URL: ${{ steps.pr.outputs.pr_url }}
+          CLEAN_VER: ${{ steps.bump.outputs.clean_version }}
+        run: |
+          set -euo pipefail
+
+          # The merge commit can be empty for a moment after the merge.
+          MERGE_SHA=""
+          for attempt in $(seq 1 10); do
+            MERGE_SHA=$(gh pr view "$PR_URL" --json mergeCommit --jq '.mergeCommit.oid // empty')
+            if [ -n "$MERGE_SHA" ]; then
+              break
+            fi
+            echo "Waiting for the merge commit (attempt $attempt)..."
+            sleep 6
+          done
+          if [ -z "$MERGE_SHA" ]; then
+            echo "Could not read the merge commit of the pull request." >&2
+            exit 1
+          fi
+
+          git fetch origin main
+          git tag -f "v${CLEAN_VER}" "$MERGE_SHA"
+          git push origin "refs/tags/v${CLEAN_VER}" --force
+
+      - name: Create GitHub Release
+        if: inputs.create_release && inputs.dry_run == false
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CLEAN_VER: ${{ steps.bump.outputs.clean_version }}
+        run: |
+          set -euo pipefail
+
           PRERELEASE_FLAG=""
           if [ "${{ inputs.prerelease }}" = "true" ]; then
             PRERELEASE_FLAG="--prerelease"
           fi
 
-          gh release create "v${{ steps.bump.outputs.clean_version }}" \
+          gh release create "v${CLEAN_VER}" \
             ytsync.yml \
             .env.example \
-            --title "v${{ steps.bump.outputs.clean_version }}" \
-            --notes "Release v${{ steps.bump.outputs.clean_version }} of YTM Sync." \
+            --title "v${CLEAN_VER}" \
+            --notes "Release v${CLEAN_VER} of YTM Sync." \
             $PRERELEASE_FLAG

@@ -1,0 +1,39 @@
+name: Dependabot metadata
+
+# Reads the update type of a Dependabot pull request and saves it as an
+# artifact. The auto-merge workflow reads that artifact after the build
+# workflow finishes. This workflow needs no write access, so it can run on
+# the pull_request event.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  metadata:
+    if: github.event.pull_request.user.login == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Read the update type
+        id: metadata
+        uses: dependabot/fetch-metadata@v3
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Save the update type
+        run: |
+          set -euo pipefail
+          mkdir -p dependabot-metadata
+          printf '%s\n' "${{ steps.metadata.outputs['update-type'] }}" > dependabot-metadata/update-type.txt
+          printf '%s\n' "${{ github.event.pull_request.number }}" > dependabot-metadata/pr-number.txt
+
+      - name: Upload the update type
+        uses: actions/upload-artifact@v4
+        with:
+          name: dependabot-metadata
+          path: dependabot-metadata/
+          retention-days: 1
