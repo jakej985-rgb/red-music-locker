@@ -158,5 +158,5 @@ jobs:
             redmusiclocker.yml \
             .env.example \
             --title "v${CLEAN_VER}" \
-            --notes "Release v${CLEAN_VER} of YTM Sync." \
+            --notes "Release v${CLEAN_VER} of Red Music Locker." \
             $PRERELEASE_FLAG
