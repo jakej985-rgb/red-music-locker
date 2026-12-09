@@ -2,6 +2,8 @@
 
 **Red Music Locker** is a self-hosted, multi-user music synchronization service and cloud locker manager. It keeps local music collections and playlists synchronized with private YouTube Music lockers and accounts without altering or deleting local audio files.
 
+Short guides live in the [GitHub wiki](https://github.com/jakej985-rgb/red-music-locker/wiki).
+
 ---
 
 ## 1. What Red Music Locker Does
