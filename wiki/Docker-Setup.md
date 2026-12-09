@@ -9,7 +9,7 @@ Docker Host
 ├── .env (Configuration, ports, and storage mounts)
 ├── redmusiclocker.yml (Compose specification)
 │
-└── Container (Unprivileged user `ytmsync`, UID 1000)
+└── Container (unprivileged user ytmsync, UID 1000)
     ├── Web UI (Compiled Flutter Web client served at /)
     ├── REST API (/api/* & /health)
     ├── Sliding Window Rate Limiter
