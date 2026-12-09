@@ -77,7 +77,7 @@ jobs:
           fi
 
           rm -rf metadata
-          gh run download "$RUN_ID" --name dependabot-metadata --dir metadata
+          gh run download "$RUN_ID" --repo "$REPO" --name dependabot-metadata --dir metadata
           TYPE=$(cat metadata/update-type.txt)
           echo "Update type: $TYPE"
 
@@ -98,10 +98,10 @@ jobs:
         run: |
           set -euo pipefail
 
-          STATE=$(gh pr view "$PR" --json state --jq '.state')
+          STATE=$(gh pr view "$PR" --repo "$REPO" --json state --jq '.state')
           if [ "$STATE" != "OPEN" ]; then
             echo "Pull request is $STATE. Nothing to do."
             exit 0
           fi
 
-          gh pr merge "$PR" --squash
+          gh pr merge "$PR" --repo "$REPO" --squash
