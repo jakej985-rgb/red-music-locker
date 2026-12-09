@@ -42,7 +42,7 @@ services:
     # Optional Traefik reverse proxy integration (uncomment if using Traefik):
     # labels:
     #   - "traefik.enable=true"
-    #   - "traefik.http.routers.ytmsync.rule=Host(`${TRAEFIK_HOST:-musiclocker.example.com}`)"
-    #   - "traefik.http.routers.ytmsync.entrypoints=websecure"
-    #   - "traefik.http.routers.ytmsync.tls.certresolver=letsencrypt"
-    #   - "traefik.http.services.ytmsync.loadbalancer.server.port=8080"
+    #   - "traefik.http.routers.musiclocker.rule=Host(`${TRAEFIK_HOST:-musiclocker.example.com}`)"
+    #   - "traefik.http.routers.musiclocker.entrypoints=websecure"
+    #   - "traefik.http.routers.musiclocker.tls.certresolver=letsencrypt"
+    #   - "traefik.http.services.musiclocker.loadbalancer.server.port=8080"
