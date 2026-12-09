@@ -16,6 +16,16 @@ updates:
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 10
+    # One weekly PR for all patch and minor bumps, so they cannot conflict
+    # with each other in backend/requirements.txt. Major bumps stay separate
+    # because they need a person to review them.
+    groups:
+      backend-pip-minor-patch:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
     commit-message:
       prefix: "deps"
       include: "scope"
