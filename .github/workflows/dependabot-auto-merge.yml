@@ -1,54 +1,107 @@
 name: Dependabot auto-merge
 
+# Runs after the build workflow finishes on a pull request. It reads the
+# update type that the Dependabot metadata workflow saved, and merges patch
+# and minor updates. Major updates stay open for a person.
+#
+# This uses workflow_run instead of pull_request_target, because GitHub now
+# blocks pull_request_target by default in public repositories.
+
 on:
-  pull_request_target:
-    types: [opened, synchronize, reopened]
+  workflow_run:
+    workflows: ["Build and Package Docker Image"]
+    types: [completed]
 
 permissions:
   contents: write
   pull-requests: write
-  checks: read
-
-concurrency:
-  group: dependabot-auto-merge-${{ github.event.pull_request.number }}
-  cancel-in-progress: true
+  actions: read
 
 jobs:
   auto-merge:
-    if: github.event.pull_request.user.login == 'dependabot[bot]'
+    if: |
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
-      - name: Read the update type
-        id: metadata
-        uses: dependabot/fetch-metadata@v2
-        with:
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Merge patch and minor updates after the build check passes
-        if: |
-          steps.metadata.outputs.update-type == 'version-update:semver-patch' ||
-          steps.metadata.outputs.update-type == 'version-update:semver-minor'
+      - name: Find the pull request for this build
+        id: pr
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PR_URL: ${{ github.event.pull_request.html_url }}
           REPO: ${{ github.repository }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
           set -euo pipefail
 
-          # Wait for the CI check to start on the pull request commit.
-          for attempt in $(seq 1 20); do
-            started=$(gh api "repos/$REPO/commits/$HEAD_SHA/check-runs?per_page=100" \
-              --jq '[.check_runs[] | select(.name == "build")] | length')
-            if [ "$started" != "0" ]; then
-              break
-            fi
-            echo "Waiting for the build check to start (attempt $attempt)..."
-            sleep 15
-          done
+          PR=$(gh api "repos/$REPO/commits/$SHA/pulls" \
+            --jq '[.[] | select(.state == "open")][0].number // empty')
+          if [ -z "$PR" ]; then
+            echo "No open pull request for $SHA."
+            echo "number=" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
 
-          # Wait for the CI check. This fails the job when the check fails,
-          # and the pull request stays open for a person to look at.
-          gh pr checks "$PR_URL" --watch --fail-fast --interval 30
+          HEAD=$(gh api "repos/$REPO/pulls/$PR" --jq '.head.sha')
+          if [ "$HEAD" != "$SHA" ]; then
+            echo "The pull request moved to a newer commit. The next build will handle it."
+            echo "number=" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
 
-          gh pr merge "$PR_URL" --squash
+          echo "number=$PR" >> "$GITHUB_OUTPUT"
+
+      - name: Check the author and the update type
+        id: check
+        if: steps.pr.outputs.number != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          PR: ${{ steps.pr.outputs.number }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+
+          AUTHOR=$(gh api "repos/$REPO/pulls/$PR" --jq '.user.login')
+          if [ "$AUTHOR" != "dependabot[bot]" ]; then
+            echo "Not a Dependabot pull request."
+            echo "merge=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          RUN_ID=$(gh api "repos/$REPO/actions/workflows/dependabot-metadata.yml/runs?head_sha=$SHA" \
+            --jq '[.workflow_runs[] | select(.conclusion == "success")][0].id // empty')
+          if [ -z "$RUN_ID" ]; then
+            echo "No metadata run for $SHA. The pull request stays open."
+            echo "merge=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          rm -rf metadata
+          gh run download "$RUN_ID" --name dependabot-metadata --dir metadata
+          TYPE=$(cat metadata/update-type.txt)
+          echo "Update type: $TYPE"
+
+          case "$TYPE" in
+            version-update:semver-patch|version-update:semver-minor)
+              echo "merge=true" >> "$GITHUB_OUTPUT"
+              ;;
+            *)
+              echo "merge=false" >> "$GITHUB_OUTPUT"
+              ;;
+          esac
+
+      - name: Merge the pull request
+        if: steps.check.outputs.merge == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR: ${{ steps.pr.outputs.number }}
+        run: |
+          set -euo pipefail
+
+          STATE=$(gh pr view "$PR" --json state --jq '.state')
+          if [ "$STATE" != "OPEN" ]; then
+            echo "Pull request is $STATE. Nothing to do."
+            exit 0
+          fi
+
+          gh pr merge "$PR" --squash
