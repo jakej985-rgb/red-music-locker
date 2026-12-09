@@ -34,8 +34,10 @@ WIKI_URL="https://github.com/${GH_OWNER}/${GH_REPO}.wiki.git"
 
 echo "Cloning ${GH_OWNER}/${GH_REPO}.wiki.git"
 if ! "${AUTH_GIT[@]}" clone --quiet "$WIKI_URL" "$TMP_DIR/wiki"; then
-  echo "Clone failed. Open the Wiki tab of the repo and create the first page." >&2
-  echo "GitHub makes the wiki repository only after that first page exists." >&2
+  echo "Clone failed. Check two things:" >&2
+  echo "1. GH_TOKEN is valid and has the repo scope." >&2
+  echo "2. The Wiki tab has at least one page. GitHub makes the wiki" >&2
+  echo "   repository only after the first page exists." >&2
   exit 1
 fi
 
