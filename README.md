@@ -80,6 +80,8 @@ ALLOWED_ORIGINS=https://ytmsync.example.com,http://localhost:6969
 docker compose -f redmusiclocker.yml --env-file .env up -d
 ```
 
+Use `redmusiclocker.yml` to run the app. The repo also has `docker-compose.yml`; it builds the image from source on your machine and uses the `ytm-sync` container name.
+
 Access the Web UI at `http://<SERVER_IP>:6969` (or `http://localhost:6969`).
 
 ---
