@@ -1,0 +1,20 @@
+# Workflow notes
+
+## How Dependabot pull requests get merged
+
+Two workflows do this work in two steps.
+
+1. **Metadata** (`.github/workflows/dependabot-metadata.yml`) runs on the `pull_request` event. It needs read access only. It runs `dependabot/fetch-metadata@v3`, reads the update type, and saves it as the `dependabot-metadata` artifact.
+2. **Auto-merge** (`.github/workflows/dependabot-auto-merge.yml`) runs after the "Build and Package Docker Image" workflow finishes, on the `workflow_run` event. It finds the pull request for the build commit, checks that the author is `dependabot[bot]`, downloads the saved update type, and merges the pull request with a squash merge.
+
+The rules:
+
+- Patch and minor updates merge themselves, but only when the build is green.
+- Major updates stay open. A person must review them and merge them by hand.
+- A pull request with conflicts stays open. A person must resolve the conflicts.
+
+`main` is protected. The `build` check must pass before a merge, and this rule also applies to admins.
+
+### Why `pull_request_target` is not used
+
+GitHub blocks `pull_request_target` by default in public repositories. A workflow with this trigger fails at startup and runs no jobs. So the metadata workflow runs on `pull_request` with read access only, and the workflow that needs write access runs after the build with `workflow_run`. A pull request cannot change the code of a `workflow_run` workflow, so the write token stays safe.
