@@ -246,3 +246,7 @@ pytest backend/tests -v
 cd app
 flutter test
 ```
+
+### CI and Dependabot
+
+See [WORKFLOW_NOTES.md](WORKFLOW_NOTES.md) for how Dependabot pull requests merge, how to test the auto-merge, and what to check before you merge a major update.
