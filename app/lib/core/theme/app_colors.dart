@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Red Music Locker centralized color design system.
 /// Dark-first aesthetic with refined hierarchy, subtle surfaces, and brand crimson accents.
