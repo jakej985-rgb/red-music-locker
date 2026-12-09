@@ -13,6 +13,8 @@ services:
       - YTM_SYNC_DATA_DIR=/config
       - ALLOWED_ORIGINS=${ALLOWED_ORIGINS:-}
       - FORWARDED_ALLOW_IPS=${FORWARDED_ALLOW_IPS:-}
+      - RED_MUSIC_LOCKER_API_KEY=${RED_MUSIC_LOCKER_API_KEY:-}
+      - YTM_SYNC_API_KEY=${YTM_SYNC_API_KEY:-}
     volumes:
       # Persistent configuration, SQLite database, logs, and authentication headers
       - ${CONFIG_PATH:-./config}:/config
