@@ -88,7 +88,7 @@ $$\text{requested\_by\_user} + \text{destination\_ytm\_account} + \text{authoriz
   - `test_mocked_end_to_end_family_workflow` (Section 38: Dad, Mom, Charles in Johnson Family) $\rightarrow$ **PASSED**
 - **Full Backend Regression Suite**:
   ```bash
-  docker exec ytm-sync pytest /app/tests -q
+  docker exec red-music-locker pytest /app/tests -q
   243 passed, 2 warnings in 32.52s (100% pass rate)
   ```
 
@@ -102,7 +102,7 @@ $$\text{requested\_by\_user} + \text{destination\_ytm\_account} + \text{authoriz
 
 ### C. Container Build & Live Health
 - Rebuilt Docker image with release Flutter Web bundle (`/app/web_dist`).
-- Container `ytm-sync` started cleanly via `docker compose`:
+- Container `red-music-locker` started cleanly via `docker compose -f redmusiclocker.yml`:
   - `GET /health` $\rightarrow$ `{"status":"healthy","version":"1.0.0"}` (HTTP 200)
   - `GET /` $\rightarrow$ HTTP 200 serving Flutter Web UI on host port 6969.
 
@@ -130,5 +130,5 @@ $$\text{requested\_by\_user} + \text{destination\_ytm\_account} + \text{authoriz
 | 16 | Section 38 E2E Johnson family workflow | **PASS** | `test_mocked_end_to_end_family_workflow` |
 | 17 | Zero Flutter regressions | **PASS** | 24 tests passed in `flutter test` |
 | 18 | Zero Backend regressions | **PASS** | 243 tests passed in `pytest` |
-| 19 | Production container rebuild | **PASS** | `docker compose up -d --force-recreate` on port 6969 |
+| 19 | Production container rebuild | **PASS** | `docker compose -f redmusiclocker.yml up -d --force-recreate` on port 6969 |
 | 20 | Documentation updated | **PASS** | `README.md` and `walkthrough.md` |
