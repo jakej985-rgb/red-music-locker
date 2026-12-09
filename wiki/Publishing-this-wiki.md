@@ -2,15 +2,19 @@
 
 The wiki is a second Git repository: `red-music-locker.wiki.git`. The pages come from the `wiki/` folder in the main repo.
 
-## First time only
+## Automatic publish
 
-GitHub makes the wiki repository only after the first page exists. Open the **Wiki** tab, click **Create the first page**, and save it.
+`.github/workflows/wiki-sync.yml` copies `wiki/*.md` to the wiki when they change on `main`. The workflow uses the built-in `GITHUB_TOKEN`, so it needs no secret.
 
-## Push the pages
+To change a page, edit the file in `wiki/`, then merge the change to `main`. The workflow publishes it.
+
+## Manual publish
+
+`scripts/publish_wiki.sh` does the same job by hand. It needs a token with `repo` scope in `GH_TOKEN`.
 
 ```bash
-export GH_TOKEN=...   # a token with repo scope
+export GH_TOKEN=...
 ./scripts/publish_wiki.sh
 ```
 
-The script clones the wiki, copies `wiki/*.md`, commits and pushes. A file name becomes a page title: `Getting-Started.md` becomes "Getting Started".
+A file name becomes a page title: `Getting-Started.md` becomes "Getting Started".
