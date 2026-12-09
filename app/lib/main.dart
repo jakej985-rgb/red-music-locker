@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'core/navigation/account_indicator.dart';
 import 'core/navigation/sync_status_indicator.dart';
