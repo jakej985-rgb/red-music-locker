@@ -18,3 +18,12 @@ The rules:
 ### Why `pull_request_target` is not used
 
 GitHub blocks `pull_request_target` by default in public repositories. A workflow with this trigger fails at startup and runs no jobs. So the metadata workflow runs on `pull_request` with read access only, and the workflow that needs write access runs after the build with `workflow_run`. A pull request cannot change the code of a `workflow_run` workflow, so the write token stays safe.
+
+## How to test the auto-merge
+
+1. Pick an open Dependabot pull request for a patch or a minor update.
+2. Update its branch. On the pull request page, click **Update branch**, or run `gh pr update-branch <number>`.
+3. Confirm that three runs succeed, in this order: the "Dependabot metadata" run, the "Build and Package Docker Image" run, and the "Dependabot auto-merge" run.
+4. Confirm that the pull request changed to merged.
+
+If the "Dependabot auto-merge" run fails, open the run and read the annotation on the "Merge the pull request" step. It gives the reason from `gh pr merge`.
