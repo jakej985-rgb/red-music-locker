@@ -108,8 +108,13 @@ jobs:
             fi
 
             MERGEABLE=$(gh pr view "$PR" --repo "$REPO" --json mergeable --jq '.mergeable')
-            if [ "$MERGEABLE" = "MERGEABLE" ] && gh pr merge "$PR" --repo "$REPO" --squash; then
-              exit 0
+            if [ "$MERGEABLE" = "MERGEABLE" ]; then
+              if OUTPUT=$(gh pr merge "$PR" --repo "$REPO" --squash 2>&1); then
+                echo "$OUTPUT"
+                exit 0
+              fi
+              # Show the reason in the run summary, not only in the log.
+              echo "::error::gh pr merge failed: $OUTPUT"
             fi
 
             echo "Not ready to merge yet (state=$STATE mergeable=$MERGEABLE). Attempt $attempt..."
