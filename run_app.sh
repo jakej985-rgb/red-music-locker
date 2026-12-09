@@ -13,6 +13,6 @@ if ! curl -s http://127.0.0.1:8765/api/status >/dev/null 2>&1; then
     sleep 2
 fi
 
-echo "Launching YTM Sync desktop app..."
+echo "Launching Red Music Locker desktop app..."
 cd app
 flutter run -d linux

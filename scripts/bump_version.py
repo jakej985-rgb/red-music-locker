@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Version bump utility for YTM Sync.
+Version bump utility for Red Music Locker.
 Updates version numbers consistently across backend, frontend, and package metadata.
 """
 
