@@ -224,13 +224,13 @@ tar -czvf ytm_sync_backup_$(date +%Y%m%d_%H%M%S).tar.gz -C /mnt/config .
 ### Restoring from Backup
 ```bash
 # 1. Stop container
-docker compose -f ytsync.yml down
+docker compose -f redmusiclocker.yml down
 
 # 2. Extract into config path
 tar -xzvf ytm_sync_backup_YYYYMMDD_HHMMSS.tar.gz -C /mnt/config/
 
 # 3. Start container
-docker compose -f ytsync.yml --env-file .env up -d
+docker compose -f redmusiclocker.yml --env-file .env up -d
 ```
 
 ---
