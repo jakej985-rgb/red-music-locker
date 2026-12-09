@@ -96,10 +96,10 @@ Access the Web UI at `http://<SERVER_IP>:6969` (or `http://localhost:6969`).
      This automatically captures authorization from your active browser session and connects your account in 1 second without needing manual DevTools or extension installation.
    - **Option B (Browser Helper Extension)**:
      - **Firefox**: Install the **Red Music Locker — Account Linker** directly from Firefox Add-ons (Marketplace).
-     - **Chrome / Chromium / Brave / Edge**: Open `chrome://extensions` $\rightarrow$ enable **Developer mode** $\rightarrow$ click **Load unpacked** $\rightarrow$ select `ytmusic_sync_helper_ext`.
-     - Once installed, open **Settings** $\rightarrow$ click **Connect YouTube Music** to trigger 1-click automatic linking.
+     - **Chrome / Chromium / Brave / Edge**: Open `chrome://extensions` → enable **Developer mode** → click **Load unpacked** → select `ytmusic_sync_helper_ext`.
+     - Once installed, open **Settings** → click **Connect YouTube Music** to trigger 1-click automatic linking.
    - **Option C (Manual Headers / Headless)**:
-     - Open **Settings** $\rightarrow$ expand **Advanced / Developer Authentication**.
+     - Open **Settings** → expand **Advanced / Developer Authentication**.
      - Paste raw HTTP headers (`Cookie: ...` and `Authorization: SAPISIDHASH ...`) or an exported cURL command from your browser.
      - Click **Save Manual Headers** to validate and encrypt credentials.
 3. **Scan Music Folders**:
@@ -239,7 +239,7 @@ docker compose -f ytsync.yml --env-file .env up -d
 
 ### Backend Tests (Pytest)
 ```bash
-# Run full test suite (243 unit, boundary, multi-user, and family mode tests)
+# Run the full test suite
 pytest backend/tests -v
 ```
 

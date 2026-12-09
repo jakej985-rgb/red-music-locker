@@ -33,7 +33,7 @@ jobs:
       - name: Extract Project Version
         id: app_version
         run: |
-          VERSION=$(python3 -c "import re; print(re.search(r'__version__\s*=\s*[\"\']([^\"\']+)[\"\']', open('backend/ytm_service/__init__.py').read()).group(1))")
+          VERSION=$(python3 -c "t=open('backend/ytm_service/__init__.py').read(); print(t.split('__version__',1)[1].split('=',1)[1].strip().strip(chr(34)).strip(chr(39)))")
           echo "version=$VERSION" >> $GITHUB_OUTPUT
 
       - name: Extract metadata (tags, labels) for Docker
@@ -66,6 +66,9 @@ jobs:
         uses: actions/setup-python@v7
         with:
           python-version: '3.12'
+
+      - name: Check Documentation Links
+        run: python3 scripts/check_docs_links.py
 
       - name: Lint Backend with Ruff
         run: |
