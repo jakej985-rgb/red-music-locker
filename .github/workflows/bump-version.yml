@@ -155,7 +155,7 @@ jobs:
           fi
 
           gh release create "v${CLEAN_VER}" \
-            ytsync.yml \
+            redmusiclocker.yml \
             .env.example \
             --title "v${CLEAN_VER}" \
             --notes "Release v${CLEAN_VER} of YTM Sync." \
