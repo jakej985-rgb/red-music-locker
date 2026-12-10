@@ -9,7 +9,7 @@ import uuid
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 from typing import Optional, Any, Union, Dict, List, Tuple, Set
-from ..config import settings, AUTH_DIR, DEFAULT_DATA_DIR, USERS_DIR
+from ..config import settings, AUTH_DIR, DEFAULT_DATA_DIR, USERS_DIR, env_alias
 from ..models import (
     User, UserCreate, UserUpdate, UserRole,
     AppSession, YouTubeMusicAccount, YtmAccountStatus,
@@ -31,8 +31,8 @@ class UserDbMixin:
             return
 
         admin_id = str(uuid.uuid4())
-        admin_username = os.environ.get("YTM_SYNC_ADMIN_USER", "admin").strip()
-        admin_password = os.environ.get("YTM_SYNC_ADMIN_PASSWORD", "").strip()
+        admin_username = (env_alias("ADMIN_USER") or "admin").strip()
+        admin_password = env_alias("ADMIN_PASSWORD").strip()
 
         if not admin_password:
             key_file = AUTH_DIR / "admin_password.txt"

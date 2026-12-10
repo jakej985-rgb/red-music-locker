@@ -75,6 +75,21 @@ LOG_LEVEL=INFO
 ALLOWED_ORIGINS=https://musiclocker.example.com,http://localhost:6969
 ```
 
+Environment variables use the `RED_MUSIC_LOCKER_*` names. The old `YTM_SYNC_*` names still work, so an existing `.env` keeps its settings. When both are set, the `RED_MUSIC_LOCKER_*` value wins.
+
+| Purpose | Preferred name | Old name (still supported) |
+| :--- | :--- | :--- |
+| Data directory | `RED_MUSIC_LOCKER_DATA_DIR` | `YTM_SYNC_DATA_DIR` |
+| API key | `RED_MUSIC_LOCKER_API_KEY` | `YTM_SYNC_API_KEY` |
+| Listen address | `RED_MUSIC_LOCKER_HOST` | `YTM_SYNC_HOST` |
+| Listen port | `RED_MUSIC_LOCKER_PORT` | `YTM_SYNC_PORT` |
+| API docs | `RED_MUSIC_LOCKER_ENABLE_DOCS` | `YTM_SYNC_ENABLE_DOCS` |
+| First admin user | `RED_MUSIC_LOCKER_ADMIN_USER` | `YTM_SYNC_ADMIN_USER` |
+| First admin password | `RED_MUSIC_LOCKER_ADMIN_PASSWORD` | `YTM_SYNC_ADMIN_PASSWORD` |
+| Rate limiting | `RED_MUSIC_LOCKER_RATE_LIMITING` | `YTM_SYNC_RATE_LIMITING` |
+| Automatic replacement | `RED_MUSIC_LOCKER_ALLOW_AUTOMATIC_REPLACEMENT` | `YTM_SYNC_ALLOW_AUTOMATIC_REPLACEMENT` |
+| Linker server URL | `RED_MUSIC_LOCKER_URL` | `YTM_SYNC_URL` |
+
 ### 2. Launch
 ```bash
 docker compose -f redmusiclocker.yml --env-file .env up -d
