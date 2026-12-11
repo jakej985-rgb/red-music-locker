@@ -4,6 +4,21 @@ import secrets
 from pathlib import Path
 from pydantic import BaseModel
 
+
+def env_alias(name: str) -> str:
+    """Return RED_MUSIC_LOCKER_<name>, else YTM_SYNC_<name>, else ''.
+
+    RED_MUSIC_LOCKER_<name> is the preferred name. YTM_SYNC_<name> still works
+    so an existing deployment keeps its settings. When both are set, the
+    RED_MUSIC_LOCKER_<name> value wins.
+    """
+    for prefix in ("RED_MUSIC_LOCKER_", "YTM_SYNC_"):
+        value = os.environ.get(prefix + name, "").strip()
+        if value:
+            return value
+    return ""
+
+
 if "RED_MUSIC_LOCKER_DATA_DIR" in os.environ:
     DEFAULT_DATA_DIR = Path(os.environ["RED_MUSIC_LOCKER_DATA_DIR"])
 elif "YTM_SYNC_DATA_DIR" in os.environ:
@@ -66,7 +81,7 @@ else:
     except OSError:
         pass
 
-enable_api_docs = os.environ.get("YTM_SYNC_ENABLE_DOCS", "false").lower() in ("1", "true", "yes")
+enable_api_docs = (env_alias("ENABLE_DOCS") or "false").lower() in ("1", "true", "yes")
 
 # Allowed CORS Origins
 if "ALLOWED_ORIGINS" in os.environ and os.environ["ALLOWED_ORIGINS"].strip():
@@ -83,8 +98,8 @@ else:
     ]
 
 is_docker = os.environ.get("DOCKER") == "true" or Path("/.dockerenv").exists()
-default_host = os.environ.get("YTM_SYNC_HOST", os.environ.get("HOST", "0.0.0.0" if is_docker else "127.0.0.1"))
-default_port = int(os.environ.get("YTM_SYNC_PORT", os.environ.get("PORT", 8080 if is_docker else 8765)))
+default_host = env_alias("HOST") or os.environ.get("HOST", "0.0.0.0" if is_docker else "127.0.0.1")
+default_port = int(env_alias("PORT") or os.environ.get("PORT", 8080 if is_docker else 8765))
 
 # Allowed Filesystem Roots
 if "ALLOWED_FS_ROOTS" in os.environ and os.environ["ALLOWED_FS_ROOTS"].strip():
@@ -122,10 +137,10 @@ class Settings(BaseModel):
     auto_upload: bool = False
     verify_uploads: bool = True
     max_retries: int = 3
-    allow_automatic_replacement: bool = os.environ.get("YTM_SYNC_ALLOW_AUTOMATIC_REPLACEMENT", "false").lower() in ("1", "true", "yes")
+    allow_automatic_replacement: bool = (env_alias("ALLOW_AUTOMATIC_REPLACEMENT") or "false").lower() in ("1", "true", "yes")
     forwarded_allow_ips: str = os.environ.get("FORWARDED_ALLOW_IPS", "").strip() or "127.0.0.1"
     web_dir: Path = Path(__file__).resolve().parent.parent / "web_dist"
-    rate_limiting_enabled: bool = os.environ.get("YTM_SYNC_RATE_LIMITING", "true").lower() in ("1", "true", "yes")
+    rate_limiting_enabled: bool = (env_alias("RATE_LIMITING") or "true").lower() in ("1", "true", "yes")
 
 settings = Settings()
 
