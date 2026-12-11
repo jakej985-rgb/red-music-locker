@@ -13,9 +13,10 @@ services:
       - PORT=8080
       - LOG_LEVEL=${LOG_LEVEL:-INFO}
       - RED_MUSIC_LOCKER_DATA_DIR=/config
-      - YTM_SYNC_DATA_DIR=/config
       - RED_MUSIC_LOCKER_API_KEY=${RED_MUSIC_LOCKER_API_KEY:-}
-      - YTM_SYNC_API_KEY=${YTM_SYNC_API_KEY:-}
+      # Backward compatibility: uncomment these lines if your deployment uses the old names.
+      # - YTM_SYNC_DATA_DIR=/config
+      # - YTM_SYNC_API_KEY=${YTM_SYNC_API_KEY:-}
       - ALLOWED_ORIGINS=${ALLOWED_ORIGINS:-}
       - FORWARDED_ALLOW_IPS=${FORWARDED_ALLOW_IPS:-}
     volumes:
