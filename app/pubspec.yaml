@@ -34,7 +34,7 @@ dependencies:
   # Material widgets. Replaces the deprecated package:flutter/material.dart.
   material_ui: ^1.13.0
 
-  http: ^1.6.0
+  http: ^1.7.0
   file_picker: ^13.4.1
   intl: ^0.20.3
   shared_preferences: ^2.5.6
