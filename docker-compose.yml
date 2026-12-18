@@ -1,10 +1,10 @@
 services:
-  ytm-sync:
+  red-music-locker:
     image: ghcr.io/jakej985-rgb/ytmusic_sync:latest
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: ytm-sync
+    container_name: red-music-locker
     restart: unless-stopped
     ports:
       - "${PORT:-8080}:8080"

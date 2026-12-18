@@ -95,7 +95,7 @@ Environment variables use the `RED_MUSIC_LOCKER_*` names. The old `YTM_SYNC_*` n
 docker compose -f redmusiclocker.yml --env-file .env up -d
 ```
 
-Use `redmusiclocker.yml` to run the app. The repo also has `docker-compose.yml`; it builds the image from source on your machine and uses the `ytm-sync` container name.
+Use `redmusiclocker.yml` to run the app. The repo also has `docker-compose.yml`; it builds the image from source on your machine and uses the `red-music-locker` container name.
 
 Access the Web UI at `http://<SERVER_IP>:6969` (or `http://localhost:6969`).
 
