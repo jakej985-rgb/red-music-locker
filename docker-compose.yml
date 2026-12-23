@@ -1,10 +1,14 @@
+# The service key and container name are red-music-locker.
+# If an older deployment still has a container named ytm-sync, stop it first:
+#   docker compose -f docker-compose.yml down
+# Compose leaves the old container as an orphan, and it keeps the port.
 services:
-  ytm-sync:
+  red-music-locker:
     image: ghcr.io/jakej985-rgb/ytmusic_sync:latest
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: ytm-sync
+    container_name: red-music-locker
     restart: unless-stopped
     ports:
       - "${PORT:-8080}:8080"
